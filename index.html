@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>🎮 لعبة العلوم – الجهاز الدوري والتنفس</title>
+<style>
+body{
+  font-family: Arial;
+  direction: rtl;
+  background:#e3f2fd;
+}
+.game{
+  max-width:900px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:15px;
+}
+h1,h2{
+  color:#0d47a1;
+}
+.choice{
+  display:block;
+  background:#bbdefb;
+  margin:8px 0;
+  padding:10px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.choice:hover{
+  background:#90caf9;
+}
+#feedback{
+  font-weight:bold;
+  margin-top:10px;
+}
+.correct{color:green;}
+.wrong{color:red;}
+.top{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+button{
+  padding:10px 20px;
+  font-size:16px;
+  border:none;
+  border-radius:10px;
+  background:#1976d2;
+  color:white;
+  cursor:pointer;
+}
+button:disabled{
+  background:#aaa;
+}
+</style>
+</head>
+
+<body>
+<div class="game">
+
+<h1>🧠 لعبة العلوم – الصف الخامس</h1>
+
+<div class="top">
+  <div>⭐ النقاط: <span id="score">0</span>/30</div>
+  <div>📘 المستوى: <span id="level">1</span></div>
+</div>
+
+<h2 id="question"></h2>
+<div id="choices"></div>
+
+<p id="feedback"></p>
+
+<button id="nextBtn" onclick="nextQuestion()" disabled>التالي ➡️</button>
+
+</div>
+
+<script>
+let questions = [
+/* ===== المستوى 1: القلب ===== */
+{q:"القلب هو:",c:["عظم","عضلة","جلد"],a:1},
+{q:"وظيفة القلب هي:",c:["الهضم","ضخ الدم","التنفس"],a:1},
+{q:"الدم الداخل إلى القلب غني بـ:",c:["الأكسجين","ثاني أكسيد الكربون","الماء"],a:1},
+{q:"الدم الخارج من القلب غني بـ:",c:["ثاني أكسيد الكربون","الأكسجين","اليوريا"],a:1},
+{q:"الصمام يسمح بمرور الدم:",c:["في اتجاهين","في اتجاه واحد","ببطء"],a:1},
+{q:"الصمام يمنع:",c:["دخول الدم","رجوع الدم","خروج الدم"],a:1},
+{q:"الشريان ينقل الدم من:",c:["القلب إلى الجسم","الجسم إلى القلب","الرئة إلى المعدة"],a:0},
+{q:"الوريد ينقل الدم من:",c:["القلب إلى الجسم","الجسم إلى القلب","الرئة"],a:1},
+{q:"أقسام القلب الأساسية عددها:",c:["2","3","4"],a:2},
+{q:"البطين الأيسر يضخ الدم إلى:",c:["الرئتين","الجسم","القلب"],a:1},
+
+/* ===== المستوى 2: الرئتان ===== */
+{q:"الهواء الداخل إلى الرئتين غني بـ:",c:["ثاني أكسيد الكربون","الأكسجين","السكر"],a:1},
+{q:"الهواء الخارج من الرئتين غني بـ:",c:["الأكسجين","ثاني أكسيد الكربون","النيتروجين"],a:1},
+{q:"الدم الداخل إلى الرئتين يكون:",c:["غني بالأكسجين","فقير بالأكسجين","غني بالغذاء"],a:1},
+{q:"الدم الخارج من الرئتين يكون:",c:["غني بالأكسجين","غني بثاني أكسيد الكربون","فقير بالغذاء"],a:0},
+{q:"تبادل الغازات يحدث في:",c:["القصبة الهوائية","الحويصلات الهوائية","القلب"],a:1},
+{q:"الشعيرات الدموية هي:",c:["أوعية كبيرة","أوعية صغيرة جدًا","عظام"],a:1},
+{q:"الحويصلات الهوائية موجودة في:",c:["القلب","الرئتين","المعدة"],a:1},
+{q:"الجهاز الذي يدخل الأكسجين للجسم:",c:["الهضمي","التنفسي","الدوري"],a:1},
+{q:"الجهاز الذي يخرج ثاني أكسيد الكربون:",c:["التنفسي","الهضمي","العصبي"],a:0},
+{q:"الأنف والفم جزء من:",c:["الجهاز الدوري","الجهاز التنفسي","الجهاز البولي"],a:1},
+
+/* ===== المستوى 3: تنفس الخلية ===== */
+{q:"تحتاج الخلية إلى:",c:["الأكسجين والغذاء","الماء فقط","الحرارة"],a:0},
+{q:"تنفس الخلية ينتج:",c:["طاقة","عظام","دم"],a:0},
+{q:"من نواتج تنفس الخلية:",c:["الماء","السكر","الأكسجين"],a:0},
+{q:"من فضلات تنفس الخلية:",c:["الأكسجين","ثاني أكسيد الكربون","الغذاء"],a:1},
+{q:"تجري عملية التنفس في:",c:["النواة","الميتوكوندريا","الغشاء"],a:1},
+{q:"الدم ينقل:",c:["الغذاء والغازات","العظام","الجلد"],a:0},
+{q:"الجهاز الدوري ينقل:",c:["الطاقة فقط","الغذاء والغازات","الهواء فقط"],a:1},
+{q:"الجهاز البولي يخرج:",c:["الأكسجين","اليوريا","الغذاء"],a:1},
+{q:"تحتاج الخلايا الأكسجين من أجل:",c:["النمو","إنتاج الطاقة","الهضم"],a:1},
+{q:"عدد أسئلة هذه اللعبة هو:",c:["20","25","30"],a:2},
+];
+
+let index=0;
+let score=0;
+
+function loadQuestion(){
+  let q=questions[index];
+  document.getElementById("question").innerText=(index+1)+". "+q.q;
+  document.getElementById("choices").innerHTML="";
+  document.getElementById("feedback").innerText="";
+  document.getElementById("nextBtn").disabled=true;
+
+  q.c.forEach((choice,i)=>{
+    let div=document.createElement("div");
+    div.className="choice";
+    div.innerText=choice;
+    div.onclick=()=>checkAnswer(i);
+    document.getElementById("choices").appendChild(div);
+  });
+
+  document.getElementById("level").innerText=Math.ceil((index+1)/10);
+}
+
+function checkAnswer(i){
+  let q=questions[index];
+  if(i===q.a){
+    score++;
+    document.getElementById("feedback").innerHTML="<span class='correct'>✔ إجابة صحيحة</span>";
+    document.getElementById("score").innerText=score;
+  }else{
+    document.getElementById("feedback").innerHTML="<span class='wrong'>✖ إجابة خاطئة</span>";
+  }
+  document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+  index++;
+  if(index<questions.length){
+    loadQuestion();
+  }else{
+    document.querySelector(".game").innerHTML=
+    `<h1>🎉 انتهت اللعبة</h1>
+     <h2>⭐ نتيجتك: ${score} / 30</h2>
+     <p>أحسنت! 👏</p>`;
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
